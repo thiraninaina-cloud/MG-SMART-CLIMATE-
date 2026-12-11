@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MG Smart Climate V5</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080e17;
+  color: #f4f8ff;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  max-width: 1100px;
+  margin: auto;
+  padding: 18px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #263b50;
+  padding-bottom: 15px;
+}
+
+.logo {
+  color: #42d5ff;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.small {
+  color: #8ba6bc;
+  font-size: 12px;
+}
+
+.online {
+  color: #50e6a0;
+  font-size: 12px;
+}
+
+.panel {
+  background: linear-gradient(145deg,#172a3e,#101c2b);
+  border: 1px solid #2b4964;
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 17px;
+}
+
+h2 {
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+button {
+  border: 0;
+  padding: 11px 15px;
+  margin: 4px;
+  border-radius: 10px;
+  background: #27c8f0;
+  color: #061522;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active { transform: scale(.96); }
+
+.secondary {
+  background: #29435b;
+  color: white;
+}
+
+.danger {
+  background: #d94f61;
+  color: white;
+}
+
+.zones {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.zone {
+  background: #13263a;
+  border: 1px solid #31516c;
+  border-radius: 17px;
+  padding: 16px;
+  text-align: center;
+  transition: .3s;
+}
+
+.zone.inactive {
+  opacity: .48;
+}
+
+.zone h3 {
+  font-size: 15px;
+}
+
+.temp {
+  color: #40d7ff;
+  font-size: 42px;
+  font-weight: bold;
+  margin: 12px;
+  text-shadow: 0 0 15px #168db8;
+}
+
+.sensor {
+  color: #a9c4d8;
+  font-size: 12px;
+}
+
+.status {
+  color: #52e6a0;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.bar {
+  height: 6px;
+  background: #30485d;
+  border-radius: 10px;
+  margin: 12px 0;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: linear-gradient(90deg,#1678d8,#42e0ff);
+  transition: width .5s;
+}
+
+.car {
+  background: #0c1928;
+  border: 1px solid #29445d;
+  border-radius: 18px;
+  padding: 18px;
+  margin-top: 15px;
+  text-align: center;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 12px;
+  max-width: 400px;
+  margin: auto;
+}
+
+.seat {
+  background: #1b344a;
+  padding: 14px 5px;
+  border-radius: 13px;
+  color: #45d8ff;
+  font-size: 13px;
+}
+
+.seat-icon {
+  font-size: 25px;
+}
+
+.presets {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.voice {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  font-size: 25px;
+  background: #147ca7;
+  color: white;
+  box-shadow: 0 0 18px #147ca7;
+}
+
+#message {
+  color: #ffd36d;
+  min-height: 20px;
+  font-size: 13px;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 18px;
+  padding: 15px;
+  background: #15273a;
+  border-radius: 15px;
+  color: #50d8ff;
+  font-size: 13px;
+}
+
+footer {
+  text-align: center;
+  color: #71899d;
+  font-size: 11px;
+  padding: 20px;
+}
+
+@media(max-width:500px) {
+  .zones { grid-template-columns: 1fr; }
+  .logo { font-size: 20px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div>
+    <div class="logo">MG SMART CLIMATE</div>
+    <div class="small">PREMIUM FOUR-ZONE SYSTEM · V5.0</div>
+  </div>
+  <div class="online">● SYSTEM ONLINE</div>
+</header>
+
+<section class="panel">
+  <h2>VEHICLE CLIMATE OVERVIEW</h2>
+  <div class="car">
+    <div class="small">FRONT OF VEHICLE</div>
+    <div style="font-size:30px;margin:12px">🚘</div>
+    <div class="seats" id="seats"></div>
+    <div class="small" style="margin-top:15px">
+      SIX-SEAT CABIN · FOUR CONTROL ZONES
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>QUICK CLIMATE MODES</h2>
+  <div class="presets">
+    <button onclick="preset('family')">👨‍👩‍👧 FAMILY</button>
+    <button onclick="preset('sleep')">🌙 SLEEP</button>
+    <button onclick="preset('cool')">❄ COOL DOWN</button>
+    <button class="secondary" onclick="autoAll()">AUTO ALL</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>INDEPENDENT ZONE CONTROL</h2>
+  <div class="zones" id="zones"></div>
+</section>
+
+<section class="panel" style="text-align:center">
+  <h2>VOICE ASSISTANT</h2>
+  <button class="voice" onclick="voice()">🎙</button>
+  <p id="message">Tap microphone to speak</p>
+  <div class="small">
+    Try: "Set rear left to 18 degrees"
+  </div>
+</section>
+
+<section class="panel">
+  <h2>MASTER SYSTEM</h2>
+  <button onclick="masterSwitch()" id="masterButton">
+    TURN OFF ALL AC
+  </button>
+  <button class="secondary" onclick="resetSystem()">
+    RESET SETTINGS
+  </button>
+  <p class="small" id="summary">4 zones available</p>
+</section>
+
+<div class="nav">
+  <span>⌂ Home</span>
+  <span>❄ Climate</span>
+  <span>🎙 Voice</span>
+  <span>⚙ Settings</span>
+</div>
+
+<footer>
+MG SMART CLIMATE V5.0<br>
+Browser simulation · Not connected to vehicle hardware
+</footer>
+
+</div>
+
+<script>
+
+const names = [
+ "Driver",
+ "Front Passenger",
+ "Rear Left",
+ "Rear Right"
+];
+
+let target = [22,22,22,22];
+let cabin = [29,29,29,29];
+let fan = [2,2,2,2];
+let active = [true,true,true,true];
+let automatic = [false,false,false,false];
+let master = true;
+
+function draw() {
+
+ let html = "";
+ let seatHTML = "";
+
+ names.forEach((name,i) => {
+
+   html += `
+   <div class="zone ${active[i] && master ? "" : "inactive"}">
+     <h3>${name}</h3>
+
+     <div class="status">
+       ${master && active[i] ? "● AC ACTIVE" : "● AC INACTIVE"}
+     </div>
+
+     <div class="temp">${target[i]}°C</div>
+     <div class="small">TARGET TEMPERATURE</div>
+
+     <div class="sensor">
+       Cabin sensor: ${cabin[i].toFixed(1)}°C
+     </div>
+
+     <div class="bar">
+       <div class="fill" style="width:${cabin[i]/40*100}%"></div>
+     </div>
+
+     <button onclick="changeTemp(${i},-1)">−</button>
+     <button onclick="changeTemp(${i},1)">+</button>
+
+     <h3>FAN SPEED ${fan[i]}</h3>
+
+     <button onclick="changeFan(${i},-1)">−</button>
+     <button onclick="changeFan(${i},1)">+</button>
+
+     <br><br>
+
+     <button class="${active[i]?"danger":""}"
+       onclick="toggleZone(${i})">
+       ${active[i]?"TURN OFF":"TURN ON"}
+     </button>
+
+     <button class="secondary"
+       onclick="toggleAuto(${i})">
+       ${automatic[i]?"AUTO ON":"AUTO OFF"}
+     </button>
+   </div>
+   `;
+
+   seatHTML += `
+   <div class="seat">
+     <div class="seat-icon">💺</div>
+     ${name}
+     <br>
+     ${master && active[i] ? "AC ON" : "AC OFF"}
+     <br>${target[i]}°C
+   </div>
+   `;
+
+ });
+
+ document.getElementById("zones").innerHTML = html;
+ document.getElementById("seats").innerHTML = seatHTML;
+
+ document.getElementById("masterButton").innerText =
+   master ? "TURN OFF ALL AC" : "TURN ON ALL AC";
+
+ document.getElementById("summary").innerText =
+   active.filter(Boolean).length + " zones selected · " +
+   (master ? "System running" : "Master system off");
+}
+
+function changeTemp(i,v) {
+ target[i] = Math.max(18,Math.min(30,target[i]+v));
+ draw();
+}
+
+function changeFan(i,v) {
+ fan[i] = Math.max(0,Math.min(5,fan[i]+v));
+ draw();
+}
+
+function toggleZone(i) {
+ active[i] = !active[i];
+ draw();
+}
+
+function toggleAuto(i) {
+ automatic[i] = !automatic[i];
+ draw();
+}
+
+function masterSwitch() {
+ master = !master;
+ draw();
+ speak(master ? "Master system on" : "Master system off");
+}
+
+function autoAll() {
+ master = true;
+ active = [true,true,true,true];
+ automatic = [true,true,true,true];
+ draw();
+ speak("Automatic climate mode activated");
+}
+
+function preset(mode) {
+
+ master = true;
+ active = [true,true,true,true];
+ automatic = [true,true,true,true];
+
+ if(mode === "family") {
+   target = [22,23,22,23];
+   fan = [2,2,2,2];
+ }
+
+ if(mode === "sleep") {
+   target = [24,24,24,24];
+   fan = [1,1,1,1];
+ }
+
+ if(mode === "cool") {
+   target = [18,18,18,18];
+   fan = [5,5,5,5];
+ }
+
+ draw();
+ speak(mode + " mode activated");
+}
+
+function resetSystem() {
+ master = true;
+ target = [22,22,22,22];
+ cabin = [29,29,29,29];
+ fan = [2,2,2,2];
+ active = [true,true,true,true];
+ automatic = [false,false,false,false];
+ draw();
+ speak("System settings reset");
+}
+
+function speak(message) {
+ document.getElementById("message").innerText = message;
+
+ if("speechSynthesis" in window) {
+   speechSynthesis.cancel();
+   const speech = new SpeechSynthesisUtterance(message);
+   speech.lang = "en-IN";
+   speechSynthesis.speak(speech);
+ }
+}
+
+function voice() {
+
+ const SpeechRecognition =
+   window.SpeechRecognition ||
+   window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition) {
+   speak("Voice recognition is not supported by this browser");
+   return;
+ }
+
+ const recognition = new SpeechRecognition();
+ recognition.lang = "en-IN";
+
+ document.getElementById("message").innerText = "Listening...";
+
+ recognition.onresult = function(event) {
+   handleCommand(event.results[0][0].transcript.toLowerCase());
+ };
+
+ recognition.onerror = function() {
+   document.getElementById("message").innerText = "Please try again";
+ };
+
+ recognition.start();
+}
+
+function handleCommand(command) {
+
+ if(command.includes("family mode")) {
+   preset("family");
+   return;
+ }
+
+ if(command.includes("sleep mode")) {
+   preset("sleep");
+   return;
+ }
+
+ if(command.includes("cool down")) {
+   preset("cool");
+   return;
+ }
+
+ if(command.includes("turn off all")) {
+   master = false;
+   draw();
+   speak("All AC turned off");
+   return;
+ }
+
+ if(command.includes("turn on all")) {
+   master = true;
+   active = [true,true,true,true];
+   draw();
+   speak("All AC turned on");
+   return;
+ }
+
+ let i = -1;
+
+ if(command.includes("driver")) i = 0;
+ else if(command.includes("front passenger") ||
+         command.includes("passenger")) i = 1;
+ else if(command.includes("rear left")) i = 2;
+ else if(command.includes("rear right")) i = 3;
+
+ const match = command.match(/(\d{1,2})/);
+
+ if(i !== -1 && match) {
+   target[i] = Math.max(18,Math.min(30,Number(match[1])));
+   draw();
+   speak(names[i] + " set to " + target[i] + " degrees");
+   return;
+ }
+
+ speak("Command not recognised");
+}
+
+setInterval(() => {
+
+ for(let i=0;i<4;i++) {
+
+   if(master && active[i]) {
+
+     if(automatic[i]) {
+       if(cabin[i] > target[i]+1) fan[i] = 5;
+       else if(cabin[i] > target[i]) fan[i] = 3;
+       else fan[i] = 1;
+     }
+
+     if(cabin[i] > target[i]) {
+       cabin[i] -= 0.15 * (fan[i]/5);
+     } else if(cabin[i] < target[i]) {
+       cabin[i] += 0.05;
+     }
+
+   } else {
+     cabin[i] = Math.min(35,cabin[i]+0.03);
+   }
+
+   cabin[i] = Math.max(15,Math.min(40,cabin[i]));
+ }
+
+ draw();
+
+},1000);
+
+draw();
+
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MG Smart Climate V5</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080e17;
+  color: #f4f8ff;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  max-width: 1100px;
+  margin: auto;
+  padding: 18px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #263b50;
+  padding-bottom: 15px;
+}
+
+.logo {
+  color: #42d5ff;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.small {
+  color: #8ba6bc;
+  font-size: 12px;
+}
+
+.online {
+  color: #50e6a0;
+  font-size: 12px;
+}
+
+.panel {
+  background: linear-gradient(145deg,#172a3e,#101c2b);
+  border: 1px solid #2b4964;
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 17px;
+}
+
+h2 {
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+button {
+  border: 0;
+  padding: 11px 15px;
+  margin: 4px;
+  border-radius: 10px;
+  background: #27c8f0;
+  color: #061522;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active { transform: scale(.96); }
+
+.secondary {
+  background: #29435b;
+  color: white;
+}
+
+.danger {
+  background: #d94f61;
+  color: white;
+}
+
+.zones {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.zone {
+  background: #13263a;
+  border: 1px solid #31516c;
+  border-radius: 17px;
+  padding: 16px;
+  text-align: center;
+  transition: .3s;
+}
+
+.zone.inactive {
+  opacity: .48;
+}
+
+.zone h3 {
+  font-size: 15px;
+}
+
+.temp {
+  color: #40d7ff;
+  font-size: 42px;
+  font-weight: bold;
+  margin: 12px;
+  text-shadow: 0 0 15px #168db8;
+}
+
+.sensor {
+  color: #a9c4d8;
+  font-size: 12px;
+}
+
+.status {
+  color: #52e6a0;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.bar {
+  height: 6px;
+  background: #30485d;
+  border-radius: 10px;
+  margin: 12px 0;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: linear-gradient(90deg,#1678d8,#42e0ff);
+  transition: width .5s;
+}
+
+.car {
+  background: #0c1928;
+  border: 1px solid #29445d;
+  border-radius: 18px;
+  padding: 18px;
+  margin-top: 15px;
+  text-align: center;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 12px;
+  max-width: 400px;
+  margin: auto;
+}
+
+.seat {
+  background: #1b344a;
+  padding: 14px 5px;
+  border-radius: 13px;
+  color: #45d8ff;
+  font-size: 13px;
+}
+
+.seat-icon {
+  font-size: 25px;
+}
+
+.presets {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.voice {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  font-size: 25px;
+  background: #147ca7;
+  color: white;
+  box-shadow: 0 0 18px #147ca7;
+}
+
+#message {
+  color: #ffd36d;
+  min-height: 20px;
+  font-size: 13px;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 18px;
+  padding: 15px;
+  background: #15273a;
+  border-radius: 15px;
+  color: #50d8ff;
+  font-size: 13px;
+}
+
+footer {
+  text-align: center;
+  color: #71899d;
+  font-size: 11px;
+  padding: 20px;
+}
+
+@media(max-width:500px) {
+  .zones { grid-template-columns: 1fr; }
+  .logo { font-size: 20px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div>
+    <div class="logo">MG SMART CLIMATE</div>
+    <div class="small">PREMIUM FOUR-ZONE SYSTEM · V5.0</div>
+  </div>
+  <div class="online">● SYSTEM ONLINE</div>
+</header>
+
+<section class="panel">
+  <h2>VEHICLE CLIMATE OVERVIEW</h2>
+  <div class="car">
+    <div class="small">FRONT OF VEHICLE</div>
+    <div style="font-size:30px;margin:12px">🚘</div>
+    <div class="seats" id="seats"></div>
+    <div class="small" style="margin-top:15px">
+      SIX-SEAT CABIN · FOUR CONTROL ZONES
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>QUICK CLIMATE MODES</h2>
+  <div class="presets">
+    <button onclick="preset('family')">👨‍👩‍👧 FAMILY</button>
+    <button onclick="preset('sleep')">🌙 SLEEP</button>
+    <button onclick="preset('cool')">❄ COOL DOWN</button>
+    <button class="secondary" onclick="autoAll()">AUTO ALL</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>INDEPENDENT ZONE CONTROL</h2>
+  <div class="zones" id="zones"></div>
+</section>
+
+<section class="panel" style="text-align:center">
+  <h2>VOICE ASSISTANT</h2>
+  <button class="voice" onclick="voice()">🎙</button>
+  <p id="message">Tap microphone to speak</p>
+  <div class="small">
+    Try: "Set rear left to 18 degrees"
+  </div>
+</section>
+
+<section class="panel">
+  <h2>MASTER SYSTEM</h2>
+  <button onclick="masterSwitch()" id="masterButton">
+    TURN OFF ALL AC
+  </button>
+  <button class="secondary" onclick="resetSystem()">
+    RESET SETTINGS
+  </button>
+  <p class="small" id="summary">4 zones available</p>
+</section>
+
+<div class="nav">
+  <span>⌂ Home</span>
+  <span>❄ Climate</span>
+  <span>🎙 Voice</span>
+  <span>⚙ Settings</span>
+</div>
+
+<footer>
+MG SMART CLIMATE V5.0<br>
+Browser simulation · Not connected to vehicle hardware
+</footer>
+
+</div>
+
+<script>
+
+const names = [
+ "Driver",
+ "Front Passenger",
+ "Rear Left",
+ "Rear Right"
+];
+
+let target = [22,22,22,22];
+let cabin = [29,29,29,29];
+let fan = [2,2,2,2];
+let active = [true,true,true,true];
+let automatic = [false,false,false,false];
+let master = true;
+
+function draw() {
+
+ let html = "";
+ let seatHTML = "";
+
+ names.forEach((name,i) => {
+
+   html += `
+   <div class="zone ${active[i] && master ? "" : "inactive"}">
+     <h3>${name}</h3>
+
+     <div class="status">
+       ${master && active[i] ? "● AC ACTIVE" : "● AC INACTIVE"}
+     </div>
+
+     <div class="temp">${target[i]}°C</div>
+     <div class="small">TARGET TEMPERATURE</div>
+
+     <div class="sensor">
+       Cabin sensor: ${cabin[i].toFixed(1)}°C
+     </div>
+
+     <div class="bar">
+       <div class="fill" style="width:${cabin[i]/40*100}%"></div>
+     </div>
+
+     <button onclick="changeTemp(${i},-1)">−</button>
+     <button onclick="changeTemp(${i},1)">+</button>
+
+     <h3>FAN SPEED ${fan[i]}</h3>
+
+     <button onclick="changeFan(${i},-1)">−</button>
+     <button onclick="changeFan(${i},1)">+</button>
+
+     <br><br>
+
+     <button class="${active[i]?"danger":""}"
+       onclick="toggleZone(${i})">
+       ${active[i]?"TURN OFF":"TURN ON"}
+     </button>
+
+     <button class="secondary"
+       onclick="toggleAuto(${i})">
+       ${automatic[i]?"AUTO ON":"AUTO OFF"}
+     </button>
+   </div>
+   `;
+
+   seatHTML += `
+   <div class="seat">
+     <div class="seat-icon">💺</div>
+     ${name}
+     <br>
+     ${master && active[i] ? "AC ON" : "AC OFF"}
+     <br>${target[i]}°C
+   </div>
+   `;
+
+ });
+
+ document.getElementById("zones").innerHTML = html;
+ document.getElementById("seats").innerHTML = seatHTML;
+
+ document.getElementById("masterButton").innerText =
+   master ? "TURN OFF ALL AC" : "TURN ON ALL AC";
+
+ document.getElementById("summary").innerText =
+   active.filter(Boolean).length + " zones selected · " +
+   (master ? "System running" : "Master system off");
+}
+
+function changeTemp(i,v) {
+ target[i] = Math.max(18,Math.min(30,target[i]+v));
+ draw();
+}
+
+function changeFan(i,v) {
+ fan[i] = Math.max(0,Math.min(5,fan[i]+v));
+ draw();
+}
+
+function toggleZone(i) {
+ active[i] = !active[i];
+ draw();
+}
+
+function toggleAuto(i) {
+ automatic[i] = !automatic[i];
+ draw();
+}
+
+function masterSwitch() {
+ master = !master;
+ draw();
+ speak(master ? "Master system on" : "Master system off");
+}
+
+function autoAll() {
+ master = true;
+ active = [true,true,true,true];
+ automatic = [true,true,true,true];
+ draw();
+ speak("Automatic climate mode activated");
+}
+
+function preset(mode) {
+
+ master = true;
+ active = [true,true,true,true];
+ automatic = [true,true,true,true];
+
+ if(mode === "family") {
+   target = [22,23,22,23];
+   fan = [2,2,2,2];
+ }
+
+ if(mode === "sleep") {
+   target = [24,24,24,24];
+   fan = [1,1,1,1];
+ }
+
+ if(mode === "cool") {
+   target = [18,18,18,18];
+   fan = [5,5,5,5];
+ }
+
+ draw();
+ speak(mode + " mode activated");
+}
+
+function resetSystem() {
+ master = true;
+ target = [22,22,22,22];
+ cabin = [29,29,29,29];
+ fan = [2,2,2,2];
+ active = [true,true,true,true];
+ automatic = [false,false,false,false];
+ draw();
+ speak("System settings reset");
+}
+
+function speak(message) {
+ document.getElementById("message").innerText = message;
+
+ if("speechSynthesis" in window) {
+   speechSynthesis.cancel();
+   const speech = new SpeechSynthesisUtterance(message);
+   speech.lang = "en-IN";
+   speechSynthesis.speak(speech);
+ }
+}
+
+function voice() {
+
+ const SpeechRecognition =
+   window.SpeechRecognition ||
+   window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition) {
+   speak("Voice recognition is not supported by this browser");
+   return;
+ }
+
+ const recognition = new SpeechRecognition();
+ recognition.lang = "en-IN";
+
+ document.getElementById("message").innerText = "Listening...";
+
+ recognition.onresult = function(event) {
+   handleCommand(event.results[0][0].transcript.toLowerCase());
+ };
+
+ recognition.onerror = function() {
+   document.getElementById("message").innerText = "Please try again";
+ };
+
+ recognition.start();
+}
+
+function handleCommand(command) {
+
+ if(command.includes("family mode")) {
+   preset("family");
+   return;
+ }
+
+ if(command.includes("sleep mode")) {
+   preset("sleep");
+   return;
+ }
+
+ if(command.includes("cool down")) {
+   preset("cool");
+   return;
+ }
+
+ if(command.includes("turn off all")) {
+   master = false;
+   draw();
+   speak("All AC turned off");
+   return;
+ }
+
+ if(command.includes("turn on all")) {
+   master = true;
+   active = [true,true,true,true];
+   draw();
+   speak("All AC turned on");
+   return;
+ }
+
+ let i = -1;
+
+ if(command.includes("driver")) i = 0;
+ else if(command.includes("front passenger") ||
+         command.includes("passenger")) i = 1;
+ else if(command.includes("rear left")) i = 2;
+ else if(command.includes("rear right")) i = 3;
+
+ const match = command.match(/(\d{1,2})/);
+
+ if(i !== -1 && match) {
+   target[i] = Math.max(18,Math.min(30,Number(match[1])));
+   draw();
+   speak(names[i] + " set to " + target[i] + " degrees");
+   return;
+ }
+
+ speak("Command not recognised");
+}
+
+setInterval(() => {
+
+ for(let i=0;i<4;i++) {
+
+   if(master && active[i]) {
+
+     if(automatic[i]) {
+       if(cabin[i] > target[i]+1) fan[i] = 5;
+       else if(cabin[i] > target[i]) fan[i] = 3;
+       else fan[i] = 1;
+     }
+
+     if(cabin[i] > target[i]) {
+       cabin[i] -= 0.15 * (fan[i]/5);
+     } else if(cabin[i] < target[i]) {
+       cabin[i] += 0.05;
+     }
+
+   } else {
+     cabin[i] = Math.min(35,cabin[i]+0.03);
+   }
+
+   cabin[i] = Math.max(15,Math.min(40,cabin[i]));
+ }
+
+ draw();
+
+},1000);
+
+draw();
+
+</script>
+</body>
+</html>
